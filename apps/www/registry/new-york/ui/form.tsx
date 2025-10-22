@@ -66,6 +66,7 @@ const useFormField = () => {
   }
 }
 
+
 type FormItemContextValue = {
   id: string
 }
@@ -89,14 +90,39 @@ FormItem.displayName = "FormItem"
 const FormLabel = React.forwardRef<
   React.ElementRef<typeof LabelPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof LabelPrimitive.Root>
->(({ className, ...props }, ref) => {
+>(({ className, onClick, ...props }, ref) => {
   const { error, formItemId } = useFormField()
+
+  const handleClick = (e: React.MouseEvent) => {
+    // Call the original onClick if provided
+    if (onClick) {
+      onClick(e)
+    }
+
+    // After a short delay, try to find and click the associated select trigger
+    // This helps with opening select dropdowns on label click
+    setTimeout(() => {
+      const associatedElement = document.getElementById(formItemId)
+      if (associatedElement) {
+        // Check if it's a select trigger by looking for common select classes
+        const isSelectTrigger = associatedElement.className?.includes('select') ||
+                               associatedElement.getAttribute('data-slot') === 'select-trigger' ||
+                               associatedElement.getAttribute('role') === 'combobox'
+
+        if (isSelectTrigger) {
+          // Simulate a click to open the select
+          associatedElement.click()
+        }
+      }
+    }, 0)
+  }
 
   return (
     <Label
       ref={ref}
       className={cn(error && "text-destructive", className)}
       htmlFor={formItemId}
+      onClick={handleClick}
       {...props}
     />
   )
